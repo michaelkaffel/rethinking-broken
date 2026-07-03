@@ -17,12 +17,40 @@ export const metadata: Metadata = {
         description: 'Full ZIP download. $21.99',
         url: '/shop/audiobook'
     },
-}
+};
+
+const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Rethinking Broken — Audiobook",
+    "image": "https://rethinkingbroken.com/audiobook-cover.png",
+    "description": "Rethinking Broken by Owl — full audiobook ZIP download exploring childhood trauma and resilience.",
+    "brand": { "@type": "Brand", "name": "Owl Medicine" },
+    "additionalProperty": {
+        "@type": "PropertyValue",
+        "propertyID": "ASIN",
+        "value": "B0GM2S9SS5"
+    },
+    "offers": {
+        "@type": "Offer",
+        "url": "https://rethinkingbroken.com/shop/audiobook",
+        "priceCurrency": "USD",
+        "price": "21.99",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition"
+    }
+};
 
 const EbookPage = () => {
 
     return (
         <>
+
+            <script 
+                type='application/ld+json'
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+            />
+            
             <div className='fixed inset-0 -z-10 bg-brand-dark-red speckled' />
 
             <main>

@@ -17,12 +17,40 @@ export const metadata: Metadata = {
         description: 'Instant PDF download. $1499.',
         url: '/shop/ebook',
     },
-}
+};
+
+const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Rethinking Broken — eBook (PDF)",
+    "image": "https://rethinkingbroken.com/ebook-cover.png",
+    "description": "Rethinking Broken by Owl — instant PDF download exploring childhood trauma and resilience.",
+    "brand": { "@type": "Brand", "name": "Owl Medicine" },
+    "additionalProperty": {
+        "@type": "PropertyValue",
+        "propertyID": "ASIN",
+        "value": "B0CPZY1DGQ"
+    },
+    "offers": {
+        "@type": "Offer",
+        "url": "https://rethinkingbroken.com/shop/ebook",
+        "priceCurrency": "USD",
+        "price": "14.99",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition"
+    }
+};
 
 const EbookPage = () => {
 
     return (
         <>
+
+            <script 
+                type='application/ld+json'
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+            />
+
             <div className='fixed inset-0 -z-10 bg-brand-dark-red speckled' />
 
             <main>
