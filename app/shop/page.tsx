@@ -7,6 +7,9 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
     title: 'Shop',
     description: 'Buy Rethinking Broken by Owl — paperback, hardcover, eBook PDF, or audiobook ZIP download.',
+    alternates: {
+        canonical: '/shop',
+    },
     openGraph: {
         title: 'Shop — Rethinking Broken',
         description: 'Buy Rethinking Broken by Owl. Choose your format.',

@@ -9,10 +9,13 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
     title: 'Audiobook',
     description: 'Rethinking Broken audiobook by Owl — full ZIP download. $21.99. Listen on any device.',
+    alternates: {
+        canonical: '/shop/audiobook'
+    },
     openGraph: {
         title: 'Audiobook — Rethinking Broken',
         description: 'Full ZIP download. $21.99',
-        url: '/shop/audiobook,'
+        url: '/shop/audiobook'
     },
 }
 
@@ -70,7 +73,7 @@ const EbookPage = () => {
                                 
                                 
                                 <p className='font-heading text-3xl text-brand-yellow mb-8'>
-                                    $14.99
+                                    $21.99
                                 </p>
 
                                 <BuyNowButton priceId={process.env.STRIPE_PRICE_AUDIOBOOK!} />

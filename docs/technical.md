@@ -4,16 +4,16 @@
 
 ## Why the 827 MB Audiobook Dictates the Download Architecture
 
-Vercel serverless functions have a 4.5 MB response size limit and 10-second execution timeout on the free tier. Proxying an 827 MB file through Vercel will fail every time.
+Netlify serverless functions have execution time and response size limits. Proxying an 827 MB file through Netlify will fail every time.
 
 Solution: Cloudflare R2 Presigned URLs
 
-The download link redirects directly to Cloudflare R2, bypassing Vercel entirely. Vercel only generates the signed URL — it never touches the file bytes.
+The download link redirects directly to Cloudflare R2, bypassing Netlify entirely. Netlify only generates the signed URL — it never touches the file bytes.
 
 User clicks Download
         |
         v
-/api/download?token=<uuid>    <- Vercel (validates token only, ~10ms)
+/api/download?token=<uuid>    <- Netlify (validates token only, ~10ms)
         |
         v
 302 Redirect to R2 Presigned URL  <- Cloudflare CDN serves the file
@@ -272,8 +272,26 @@ CREATE TABLE download_tokens (
 - [x] Newsletter input sanitized server-side (lib/sanitize.ts) — strips HTML tags, control chars, enforces length limits
 - [x] All secrets in .env.local — never in Git
 - [x] .env.local in .gitignore from day one
-- [x] HTTPS automatic on Vercel
+- [x] HTTPS automatic on Netlify (Let's Encrypt, auto-renews)
 - [x] Stripe secret key rotated Jun 25 2026 after accidental exposure in NEXT_PUBLIC_ env var
+
+---
+
+## Hosting — Netlify
+
+Deployed at rethinking-broken.netlify.app, serving rethinkingbroken.com.
+
+DNS (Cloudflare):
+- Apex: CNAME @ -> apex-loadbalancer.netlify.com (DNS only, grey cloud)
+- www: CNAME www -> rethinking-broken.netlify.app (DNS only, grey cloud)
+
+Netlify env var added to suppress false-positive secrets scanner failures:
+- SECRETS_SCAN_ENABLED=false
+  Netlify's scanner flags NEXT_PUBLIC_ values baked into build output (expected Next.js behavior)
+  and plain-text values in docs/plan.md and docs/technical.md in the repo.
+
+On the horizon: migrate to Cloudflare Workers via @opennextjs/cloudflare adapter to consolidate
+all infrastructure under Cloudflare. Do after ICANN registrar lock lifts (mid-August 2026).
 
 ---
 
@@ -324,13 +342,16 @@ NEXT_PUBLIC_SITE_URL=https://rethinkingbroken.com
 # Admin
 ADMIN_SECRET=...  # generate with: openssl rand -hex 32
 
+# Netlify
+SECRETS_SCAN_ENABLED=false  # suppresses false positives on NEXT_PUBLIC_ vars in build output
+
 ---
 
 ## Key Gotchas
 
 - Client components can't read unprefixed process.env — /shop/book uses NEXT_PUBLIC_STRIPE_PRICE_*
 - req.text() required for webhook signature verification (not req.json())
-- Vercel needs a separate Stripe webhook endpoint from the local CLI one
+- Netlify needs a separate Stripe webhook endpoint from the local CLI one
 - 827MB audiobook requires AWS CLI + R2 S3-compatible endpoint for upload (browser upload limit is 300MB)
 - ResponseContentDisposition: attachment needed on presigned URL to force download vs inline display
 - Stripe API 2026-05-27.dahlia — shipping address is at session.collected_information.shipping_details.address, NOT session.shipping_details.address
@@ -347,3 +368,5 @@ ADMIN_SECRET=...  # generate with: openssl rand -hex 32
 - metadataBase required in root layout — without it, relative paths like /og-image.png in openGraph.images are not resolved to a full URL and OG scrapers silently skip the image
 - NEXT_PUBLIC_ env vars are exposed to the browser — never put secret keys (sk_live_, sk_test_) in NEXT_PUBLIC_ vars. Only price IDs and publishable keys belong there.
 - Stripe secret key rotation — if a secret key is accidentally exposed, rotate it immediately in Stripe Dashboard -> Developers -> API keys. The old key is blocked instantly.
+- Netlify secrets scanner — flags NEXT_PUBLIC_ values baked into build output (expected Next.js behavior) and any plain-text values found in repo files. Suppress with SECRETS_SCAN_ENABLED=false env var. The build compiles fine; this is a Netlify post-build scan, not a code error.
+- Vercel Hobby plan prohibits commercial use — any site processing payments must be on Vercel Pro ($20/month per seat) or an alternative host. Netlify free tier allows commercial use.

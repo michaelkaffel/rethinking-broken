@@ -25,6 +25,9 @@ export const metadata: Metadata = {
         template: '%s | Rethinking Broken',
     },
     description: 'Rethinking Broken by Owl — a healing journey through childhood trauma and the path to wholeness. Available in paperback, hardcover, eBook, and audiobook.',
+    alternates: {
+        canonical: '/'
+    },
     openGraph: {
         type: 'website',
         siteName: 'Rethinking Broken',
