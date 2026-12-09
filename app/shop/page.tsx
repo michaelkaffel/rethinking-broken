@@ -2,6 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
+import SaleBadge from '@/components/SaleBadge';
+import PriceTag from '@/components/PriceTag';
+import { type Price, audiobookPrice, isOnSale } from '@/lib/pricing';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -18,7 +21,17 @@ export const metadata: Metadata = {
 
 }
 
-const products = [
+type Product = {
+    id: string;
+    title: string;
+    subtitle: string;
+    price: string;
+    pricing?: Price; // structured price — enables sale badge + strikethrough
+    image: string;
+    alt: string;
+};
+
+const products: Product[] = [
     {
         id: "book",
         title: "Rethinking Broken",
@@ -40,6 +53,7 @@ const products = [
         title: "Rethinking Broken",
         subtitle: "Audiobook",
         price: "$21.99",
+        pricing: audiobookPrice,
         image: "/audiobook-cover.png",
         alt: "Rethinking Broken Audiobook",
     },
@@ -80,6 +94,8 @@ const ShopPage = () => {
 
                                     <Link href={`/shop/${p.id}`} className='relative w-full aspect-3/4 overflow-hidden block'>
 
+                                        {p.pricing && isOnSale(p.pricing) && <SaleBadge />}
+
                                         <Image 
                                             src={p.image}
                                             alt={p.alt}
@@ -100,9 +116,13 @@ const ShopPage = () => {
                                         </p>
 
                                         <div className='flex items-center justify-between mt-auto'>
-                                            <span className='font-heading text-brand-yellow text-lg'>
-                                                {p.price}
-                                            </span>
+                                            {p.pricing ? (
+                                                <PriceTag price={p.pricing} className='text-lg' />
+                                            ) : (
+                                                <span className='font-heading text-brand-yellow text-lg'>
+                                                    {p.price}
+                                                </span>
+                                            )}
                                             <Link
                                                 href={`/shop/${p.id}`}
                                                 className='px-5 py-2 border border-text-gold/40 font-heading text-xs font-bold tracking-widest text-text-gold hover:bg-brand-yellow hover:text-black hover:border-brand-yellow transition-colors duration-200'
