@@ -4,17 +4,23 @@ import Link from 'next/link';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import BuyNowButton from '@/components/BuyNowButton';
+import SaleBadge from '@/components/SaleBadge';
+import PriceTag from '@/components/PriceTag';
+import { audiobookPrice, isOnSale, currentPrice, formatUsd } from '@/lib/pricing';
 import type { Metadata } from 'next';
+
+const displayPrice = formatUsd(currentPrice(audiobookPrice));
+const onSale = isOnSale(audiobookPrice);
 
 export const metadata: Metadata = {
     title: 'Audiobook',
-    description: 'Rethinking Broken audiobook by Owl — full ZIP download. $21.99. Listen on any device.',
+    description: `Rethinking Broken audiobook by Owl — full ZIP download. ${onSale ? 'On sale — ' : ''}${displayPrice}. Listen on any device.`,
     alternates: {
         canonical: '/shop/audiobook'
     },
     openGraph: {
         title: 'Audiobook — Rethinking Broken',
-        description: 'Full ZIP download. $21.99',
+        description: `Full ZIP download. ${onSale ? 'On sale — ' : ''}${displayPrice}`,
         url: '/shop/audiobook'
     },
 };
@@ -35,7 +41,7 @@ const productJsonLd = {
         "@type": "Offer",
         "url": "https://rethinkingbroken.com/shop/audiobook",
         "priceCurrency": "USD",
-        "price": "21.99",
+        "price": currentPrice(audiobookPrice).toFixed(2),
         "availability": "https://schema.org/InStock",
         "itemCondition": "https://schema.org/NewCondition"
     }
@@ -66,16 +72,19 @@ const EbookPage = () => {
                         <div className='grid grid-cols-1 lg:grid-cols-2 gap-16 items-start'>
 
                             {/* Image — top on mobile, right on desktop */}
-                            <div className='relative w-full aspect-3/4 lg:order-last'>
+                            {/* Aspect matches the PNG minus its ~17% transparent top padding (2505×2979 of 2505×3600); object-bottom crops that padding off */}
+                            <div className='relative w-full aspect-[2505/2979] lg:order-last'>
                                 <Image
                                     src='/audiobook-cover.png'
                                     alt='Rethinking Broken audiobook'
                                     fill
-                                    className='object-contain drop-shadow-2xl'
+                                    className='object-cover object-bottom drop-shadow-2xl'
                                     priority
                                     sizes="(max-width: 768px) 100vw, 50vw"
                                 />
-                                
+                                {/* Phone's left edge is ~33% across the image; right-[62%] puts the badge's right edge just past it */}
+                                {onSale && <SaleBadge position='top-3 right-[62%]' className='w-24 h-24 lg:w-28 lg:h-28 text-base' />}
+
                             </div>
 
                             {/* Details — below image on mobile, left on desktop */}
@@ -100,8 +109,8 @@ const EbookPage = () => {
 
                                 
                                 
-                                <p className='font-heading text-3xl text-brand-yellow mb-8'>
-                                    $21.99
+                                <p className='mb-8'>
+                                    <PriceTag price={audiobookPrice} className='text-3xl' />
                                 </p>
 
                                 <BuyNowButton priceId={process.env.STRIPE_PRICE_AUDIOBOOK!} />
