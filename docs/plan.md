@@ -100,3 +100,43 @@ Total fixed monthly cost: $0
 - [ ] npm update — deferred until post-launch
 - [ ] Monitor Search Console for crawl errors 2-4 weeks post-launch
 - [ ] Migrate hosting Netlify → Cloudflare Workers (using @opennextjs/cloudflare adapter) — consolidates all infrastructure under Cloudflare (DNS, registrar, R2, hosting). Do after ICANN lock lifts and site is stable.
+---
+
+## Upcoming Work (as of Dec 2026)
+
+Suggested order: finish the sale, then move the database, then move hosting. The database move fixes the current pain on its own and is easier to test while the hosting stays the same.
+
+### 1. Audiobook sale (branch: feat/audiobook-sale-badge)
+- [x] SALE badge and struck-through price on /shop and /shop/audiobook, driven by `lib/pricing.ts`
+- [ ] Decide the sale price and set `audiobookPrice.sale` in `lib/pricing.ts`
+- [ ] Create the matching Stripe Price, update `STRIPE_PRICE_AUDIOBOOK` on the host, redeploy
+- [ ] When the sale ends: set `sale` back to `null` and restore the original Stripe price ID
+
+### 2. Migrate database Supabase → Neon (Postgres)
+Why: the Supabase free plan pauses the project after about a week of inactivity, so it has to be unpaused by hand. A paused project would break checkout webhooks, downloads and admin. Neon's free plan scales to zero when idle and wakes on the next query (short cold start) with no manual unpause.
+- [ ] Create a Neon project (decide whose account: Michael's or Owl's)
+- [ ] Run the existing schema (`orders` and `download_tokens`, see technical.md). It is plain Postgres, so it ports as is. Keep `order_number` continuing from the current max, not restarting at 11000.
+- [ ] Export live data from Supabase (`pg_dump` or CSV) and import it into Neon
+- [ ] Replace `@supabase/supabase-js` with `@neondatabase/serverless`, which also works on Cloudflare Workers. The 9 queries to port are in `app/api/order`, `app/api/download`, `app/api/webhooks/stripe`, `app/api/admin/orders` and `app/api/admin/resend-download`.
+- [ ] Swap env vars: `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` → `DATABASE_URL`
+- [ ] End-to-end test: a test-mode purchase of a digital product, the download link, and admin resend
+- [ ] Update technical.md, then delete the Supabase project after a safe overlap period
+- Alternative considered: Cloudflare D1 keeps everything in one Cloudflare account, but it is SQLite and would need schema and query rewrites (uuid, identity, jsonb).
+
+### 3. Move hosting Netlify (Michael) → Cloudflare Workers (Owl's account)
+- [ ] Decide what else moves to Owl's account: the DNS zone, the R2 bucket (both currently in Michael's Cloudflare account) and the domain registration
+- [ ] Add the `@opennextjs/cloudflare` adapter and `wrangler.jsonc`, and confirm Next 16 support
+- [ ] Check the Workers free-plan limits (3 MiB bundle and per-request CPU time). Stripe, the AWS SDK and Next may need Workers Paid ($5/mo).
+- [ ] Move all env vars and secrets from Netlify to Worker secrets
+- [ ] Connect the GitHub repo to Workers Builds so `main` deploys automatically
+- [ ] Point the DNS records at the Worker, and confirm the Stripe webhook still reaches `/api/webhooks/stripe`
+- [ ] Run an end-to-end purchase test in production for all 4 formats
+- [ ] Remove the Netlify site. Update technical.md and CLAUDE.md (drop the Netlify notes and `SECRETS_SCAN_ENABLED`).
+
+### Housekeeping
+- [ ] Recover the local `.env.local`, e.g. `netlify env:list --plain --context production`. Use Stripe test keys locally.
+- [ ] Add `.env.example` (variable names only) and a local setup section in CLAUDE.md
+- [ ] Fix the 2 existing lint errors in `components/Nav.tsx` (`<a href="/">` → `<Link>`)
+- [ ] Update the GitHub repo "About" link (still points to rethinking-broken.vercel.app)
+- [ ] Review the Post-Launch list above. Check off finished items (Wix, registrar transfer, Owl's email verification) and drop anything that no longer applies.
+- [ ] `npm update`, which has been deferred since launch
