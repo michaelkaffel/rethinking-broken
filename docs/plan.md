@@ -108,7 +108,7 @@ Suggested order: finish the sale, then move the database, then move hosting. The
 
 ### 1. Audiobook sale (branch: feat/audiobook-sale-badge)
 - [x] SALE badge and struck-through price on /shop and /shop/audiobook, driven by `lib/pricing.ts`
-- [ ] Decide the sale price and set `audiobookPrice.sale` in `lib/pricing.ts`
+- [x] Sale price approved by Owl: $9.99 (set in `lib/pricing.ts`, branch feat/audiobook-sale)
 - [ ] Create the matching Stripe Price, update `STRIPE_PRICE_AUDIOBOOK` on the host, redeploy
 - [ ] When the sale ends: set `sale` back to `null` and restore the original Stripe price ID
 
@@ -139,4 +139,9 @@ Why: the Supabase free plan pauses the project after about a week of inactivity,
 - [ ] Fix the 2 existing lint errors in `components/Nav.tsx` (`<a href="/">` → `<Link>`)
 - [ ] Update the GitHub repo "About" link (still points to rethinking-broken.vercel.app)
 - [ ] Review the Post-Launch list above. Check off finished items (Wix, registrar transfer, Owl's email verification) and drop anything that no longer applies.
-- [ ] `npm update`, which has been deferred since launch
+- [ ] Upgrade Node and pin the version. Nothing in the repo pins it now: no `.nvmrc`, no `engines`, no `netlify.toml`.
+  - Current state (checked Dec 8 2026): Netlify builds on Node 22.23.5, which is Netlify's default because there is no config file. Local is 22.17.0. Node 22 reaches end of life in Apr 2027, so do this before then. It is not urgent.
+  - Move to Node 24 (current LTS). Add `.nvmrc` with `24` and `"engines": { "node": ">=24" }` in package.json so local and host match.
+  - Bump `@types/node` from `^20` to `^24`. Run `npm run build` and do a full test purchase on a deploy preview.
+  - After the move to Cloudflare Workers, the site runs on Cloudflare's own runtime (with `nodejs_compat`), and Node only matters for the build step. Still pin it so Workers Builds matches local.
+- [ ] `npm update`, which has been deferred since launch. Do it together with the Node upgrade, then build and test.

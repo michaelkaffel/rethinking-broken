@@ -9,7 +9,7 @@ export type Price = {
 
 export const audiobookPrice: Price = {
     regular: 21.99,
-    sale: null, // TODO: set when the sale price is decided
+    sale: 9.99, // approved Dec 2026; set back to null when the sale ends
 };
 
 export const isOnSale = (p: Price) => p.sale !== null && p.sale < p.regular;
